@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Expense Tracker</string>
+    <string name="starter_subtitle">Manage your income and expenses.</string>
+</resources>

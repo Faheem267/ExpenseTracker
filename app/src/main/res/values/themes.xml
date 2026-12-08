@@ -1,0 +1,4 @@
+<resources>
+    <!-- Base theme; Compose owns the app's visual styling. -->
+    <style name="Theme.ExpenseTracker" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>
