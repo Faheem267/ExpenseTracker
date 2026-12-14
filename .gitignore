@@ -1,6 +1,7 @@
 # Gradle
 .gradle/
 build/
+.kotlin/
 /app/build/
 /captures/
 .externalNativeBuild/
