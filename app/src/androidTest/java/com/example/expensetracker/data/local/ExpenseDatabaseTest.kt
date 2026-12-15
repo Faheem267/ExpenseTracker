@@ -213,6 +213,25 @@ class ExpenseDatabaseTest {
         }
     }
 
+    @Test
+    fun transactionChangesArePersistedAndObserved() = runTest {
+        val categoryId = categoryDao.insert(expenseCategory())
+        val insertedId = transactionDao.insert(expenseTransaction(categoryId, title = "Coffee"))
+
+        val afterInsert = transactionDao.observeAll().first()
+        assertEquals(listOf("Coffee"), afterInsert.map { it.title })
+
+        transactionDao.update(
+            expenseTransaction(categoryId, title = "Coffee updated").copy(id = insertedId)
+        )
+        val afterUpdate = transactionDao.observeAll().first()
+        assertEquals("Coffee updated", afterUpdate.single().title)
+
+        transactionDao.delete(expenseTransaction(categoryId).copy(id = insertedId))
+        val afterDelete = transactionDao.observeAll().first()
+        assertTrue(afterDelete.isEmpty())
+    }
+
     private fun expenseCategory() = CategoryEntity(
         name = "Food",
         type = "EXPENSE",
@@ -241,3 +260,4 @@ class ExpenseDatabaseTest {
         createdAt = 1_766_000_000_000L,
     )
 }
+
