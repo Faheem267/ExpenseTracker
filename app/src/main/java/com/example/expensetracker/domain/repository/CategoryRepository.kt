@@ -1,4 +1,4 @@
-﻿package com.example.expensetracker.domain.repository
+package com.example.expensetracker.domain.repository
 
 import com.example.expensetracker.domain.model.Category
 import com.example.expensetracker.domain.model.TransactionType

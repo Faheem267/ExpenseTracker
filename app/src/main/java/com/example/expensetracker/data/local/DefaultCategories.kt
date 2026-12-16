@@ -1,4 +1,4 @@
-﻿package com.example.expensetracker.data.local
+package com.example.expensetracker.data.local
 
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase

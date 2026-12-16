@@ -1,5 +1,8 @@
 package com.example.expensetracker.feature.transaction
 
+import com.example.expensetracker.core.money.AppCurrency
+import com.example.expensetracker.core.money.MoneyFormatter
+import com.example.expensetracker.core.money.SupportedCurrencies
 import com.example.expensetracker.domain.model.Category
 import com.example.expensetracker.domain.model.Transaction
 import com.example.expensetracker.domain.model.TransactionType
@@ -35,6 +38,7 @@ data class TransactionListItemUi(
     val id: Long,
     val title: String,
     val categoryName: String,
+    val categoryId: Long,
     val date: String,
     val type: TransactionType,
     val amountMinor: Long,
@@ -44,6 +48,7 @@ data class TransactionListItemUi(
 data class TransactionUiState(
     val transactions: List<TransactionListItemUi> = emptyList(),
     val categories: List<Category> = emptyList(),
+    val currency: AppCurrency = SupportedCurrencies.USD,
     val form: TransactionFormState = TransactionFormState(),
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
@@ -55,29 +60,14 @@ data class TransactionUiState(
 fun todayIsoDate(zoneId: ZoneId = ZoneId.systemDefault()): String =
     LocalDate.now(zoneId).format(ISO_DATE_FORMATTER)
 
-fun parseAmountToMinorUnits(input: String): Long? {
-    val normalized = input.trim()
-    if (normalized.isEmpty()) return null
-    if (!Regex("""^\d+(\.\d{1,2})?$""").matches(normalized)) return null
-    val value = try {
-        BigDecimal(normalized)
-    } catch (_: NumberFormatException) {
-        return null
-    }
-    if (value <= BigDecimal.ZERO) return null
-    val minor = value.movePointRight(2).setScale(0, RoundingMode.UNNECESSARY)
-    if (minor > BigDecimal.valueOf(MAX_AMOUNT_MINOR)) return null
-    return minor.longValueExact()
-}
+fun parseAmountToMinorUnits(input: String, currency: AppCurrency = SupportedCurrencies.USD): Long? =
+    MoneyFormatter.parseAmountToMinorUnits(input, currency)
 
-fun formatAmountMinor(amountMinor: Long): String {
-    val abs = kotlin.math.abs(amountMinor)
-    val whole = abs / 100
-    val cents = abs % 100
-    return "$whole.${cents.toString().padStart(2, '0')}"
-}
+fun formatAmountMinor(amountMinor: Long, currency: AppCurrency = SupportedCurrencies.USD): String =
+    MoneyFormatter.formatAmountMinor(amountMinor, currency)
 
-fun formatAmountInput(amountMinor: Long): String = formatAmountMinor(amountMinor)
+fun formatAmountInput(amountMinor: Long, currency: AppCurrency = SupportedCurrencies.USD): String =
+    MoneyFormatter.formatAmountInput(amountMinor, currency)
 
 fun isValidIsoDate(value: String): Boolean {
     return try {
@@ -102,10 +92,10 @@ fun isoDateToEpochMillis(date: String): Long? {
     }
 }
 
-internal fun Transaction.toFormState(): TransactionFormState = TransactionFormState(
+internal fun Transaction.toFormState(currency: AppCurrency): TransactionFormState = TransactionFormState(
     editingId = id,
     title = title,
-    amountInput = formatAmountInput(amountMinor),
+    amountInput = formatAmountInput(amountMinor, currency),
     type = type,
     categoryId = categoryId,
     date = transactionDate,

@@ -19,14 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.expensetracker.core.money.AppCurrency
+import com.example.expensetracker.core.money.MoneyFormatter
 import com.example.expensetracker.domain.model.TransactionType
 
 @Composable
 fun TransactionListItem(
     item: TransactionListItemUi,
+    currency: AppCurrency,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    showActions: Boolean = true,
+    onClick: (() -> Unit)? = null,
 ) {
     val amountPrefix = if (item.type == TransactionType.INCOME) "+" else "-"
     val amountColor = if (item.type == TransactionType.INCOME) {
@@ -36,6 +41,7 @@ fun TransactionListItem(
     }
 
     Card(
+        onClick = onClick ?: onEdit,
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
@@ -72,7 +78,7 @@ fun TransactionListItem(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "$amountPrefix PKR ${formatAmountMinor(item.amountMinor)}",
+                    text = "$amountPrefix ${MoneyFormatter.formatMoney(item.amountMinor, currency)}",
                     style = MaterialTheme.typography.titleMedium,
                     color = amountColor,
                     fontWeight = FontWeight.SemiBold,
@@ -88,12 +94,14 @@ fun TransactionListItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onEdit) { Text("Edit") }
-                TextButton(onClick = onDelete) { Text("Delete") }
+            if (showActions) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = onEdit) { Text("Edit") }
+                    TextButton(onClick = onDelete) { Text("Delete") }
+                }
             }
         }
     }

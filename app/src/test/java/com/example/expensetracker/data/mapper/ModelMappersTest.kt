@@ -1,4 +1,4 @@
-﻿package com.example.expensetracker.data.mapper
+package com.example.expensetracker.data.mapper
 
 import com.example.expensetracker.data.local.entity.CategoryEntity
 import com.example.expensetracker.data.local.entity.TransactionEntity

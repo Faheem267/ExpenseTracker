@@ -1,5 +1,8 @@
 package com.example.expensetracker.feature.transaction
 
+import com.example.expensetracker.core.money.AppCurrency
+import com.example.expensetracker.core.money.SupportedCurrencies
+import com.example.expensetracker.data.datastore.CurrencyPreferenceRepository
 import com.example.expensetracker.domain.model.Category
 import com.example.expensetracker.domain.model.Transaction
 import com.example.expensetracker.domain.model.TransactionType
@@ -14,6 +17,7 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -34,6 +38,7 @@ class TransactionViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val transactionRepository = mockk<TransactionRepository>()
     private val categoryRepository = mockk<CategoryRepository>()
+    private val currencyPreferenceRepository = FakeCurrencyPreferenceRepository()
 
     private val categoriesFlow = MutableStateFlow<List<Category>>(emptyList())
     private val transactionsFlow = MutableStateFlow<List<Transaction>>(emptyList())
@@ -48,7 +53,7 @@ class TransactionViewModelTest {
         Dispatchers.setMain(dispatcher)
         every { categoryRepository.observeAllCategories() } returns categoriesFlow
         every { transactionRepository.observeAllTransactions() } returns transactionsFlow
-        viewModel = TransactionViewModel(transactionRepository, categoryRepository)
+        viewModel = TransactionViewModel(transactionRepository, categoryRepository, currencyPreferenceRepository)
         viewModel.setIoDispatcherForTest(dispatcher)
         viewModel.setClockForTest(Clock.fixed(Instant.parse("2026-12-15T10:00:00Z"), ZoneId.of("UTC")))
     }
@@ -66,6 +71,7 @@ class TransactionViewModelTest {
         assertFalse(state.isLoading)
         assertTrue(state.transactions.isEmpty())
         assertEquals("2026-12-15", state.form.date)
+        assertEquals(SupportedCurrencies.USD, state.currency)
         assertNull(state.errorMessage)
     }
 
@@ -254,5 +260,13 @@ class TransactionViewModelTest {
         assertFalse(state.isSaving)
         assertTrue(state.showForm)
         assertEquals("db down", state.form.generalError)
+    }
+
+    private class FakeCurrencyPreferenceRepository : CurrencyPreferenceRepository {
+        private val flow = MutableStateFlow(SupportedCurrencies.USD)
+        override val selectedCurrency: Flow<AppCurrency> = flow
+        override suspend fun setCurrency(code: String) {
+            flow.value = SupportedCurrencies.fromCode(code)
+        }
     }
 }

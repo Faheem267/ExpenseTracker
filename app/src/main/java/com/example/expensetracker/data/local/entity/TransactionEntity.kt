@@ -1,4 +1,4 @@
-﻿package com.example.expensetracker.data.local.entity
+package com.example.expensetracker.data.local.entity
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

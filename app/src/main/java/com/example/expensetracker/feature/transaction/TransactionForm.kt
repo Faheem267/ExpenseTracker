@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.expensetracker.core.money.AppCurrency
+import com.example.expensetracker.core.money.MoneyFormatter
 import com.example.expensetracker.domain.model.Category
 import com.example.expensetracker.domain.model.TransactionType
 
@@ -41,6 +43,7 @@ import com.example.expensetracker.domain.model.TransactionType
 fun TransactionForm(
     state: TransactionFormState,
     categories: List<Category>,
+    currency: AppCurrency,
     isSaving: Boolean,
     onTitleChanged: (String) -> Unit,
     onAmountChanged: (String) -> Unit,
@@ -69,6 +72,11 @@ fun TransactionForm(
         Text(
             text = if (state.isEditing) "Edit transaction" else "Add transaction",
             style = MaterialTheme.typography.headlineSmall,
+        )
+        Text(
+            text = "Currency: ${currency.name} (${currency.code})",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -100,12 +108,12 @@ fun TransactionForm(
         OutlinedTextField(
             value = state.amountInput,
             onValueChange = onAmountChanged,
-            label = { Text("Amount *") },
+            label = { Text("Amount (${currency.symbol}) *") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             isError = state.amountError != null,
-            supportingText = state.amountError?.let { { Text(it) } } ?: { Text("Use up to 2 decimal places.") },
+            supportingText = state.amountError?.let { { Text(it) } } ?: { Text(MoneyFormatter.fractionDigitsHint(currency)) },
             enabled = !isSaving,
         )
 

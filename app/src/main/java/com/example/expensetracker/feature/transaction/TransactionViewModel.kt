@@ -2,6 +2,10 @@ package com.example.expensetracker.feature.transaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.expensetracker.core.money.AppCurrency
+import com.example.expensetracker.core.money.MoneyFormatter
+import com.example.expensetracker.core.money.SupportedCurrencies
+import com.example.expensetracker.data.datastore.CurrencyPreferenceRepository
 import com.example.expensetracker.domain.model.Category
 import com.example.expensetracker.domain.model.Transaction
 import com.example.expensetracker.domain.model.TransactionType
@@ -9,7 +13,6 @@ import com.example.expensetracker.domain.repository.CategoryRepository
 import com.example.expensetracker.domain.repository.TransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +30,7 @@ import kotlinx.coroutines.launch
 class TransactionViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
+    private val currencyPreferenceRepository: CurrencyPreferenceRepository,
 ) : ViewModel() {
 
     private var clock: Clock = Clock.systemDefaultZone()
@@ -57,7 +61,8 @@ class TransactionViewModel @Inject constructor(
             combine(
                 transactionRepository.observeAllTransactions(),
                 categoryRepository.observeAllCategories(),
-            ) { transactions, categories ->
+                currencyPreferenceRepository.selectedCurrency,
+            ) { transactions, categories, currency ->
                 val categoryNames = categories.associate { it.id to it.name }
                 val items = transactions.map { it.toListItem(categoryNames[it.categoryId]) }
                 _uiState.update { state ->
@@ -67,6 +72,7 @@ class TransactionViewModel @Inject constructor(
                     state.copy(
                         transactions = items,
                         categories = categories,
+                        currency = currency,
                         isLoading = false,
                         errorMessage = null,
                         form = state.form.copy(
@@ -113,11 +119,12 @@ class TransactionViewModel @Inject constructor(
                 _uiState.update { it.copy(errorMessage = "Transaction not found.") }
                 return@launch
             }
+            val currency = _uiState.value.currency
             _uiState.update {
                 it.copy(
                     showForm = true,
                     errorMessage = null,
-                    form = transaction.toFormState(),
+                    form = transaction.toFormState(currency),
                 )
             }
         }
@@ -170,7 +177,8 @@ class TransactionViewModel @Inject constructor(
 
         val form = snapshot.form
         val title = form.title.trim()
-        val amountMinor = parseAmountToMinorUnits(form.amountInput)
+        val currency = snapshot.currency
+        val amountMinor = parseAmountToMinorUnits(form.amountInput, currency)
         val note = form.note.trim().ifBlank { null }
 
         val titleError = if (title.isBlank()) "Title is required." else null
@@ -215,14 +223,14 @@ class TransactionViewModel @Inject constructor(
             categoryId = categoryId,
             note = note,
             transactionDate = form.date.trim(),
-            createdAt = if (form.editingId == null) clock.millis() else snapshot.transactions.find { it.id == form.editingId }?.let { existingCreatedAt(form.editingId) } ?: clock.millis(),
+            createdAt = if (form.editingId == null) clock.millis() else 0L,
         )
 
         viewModelScope.launch(ioDispatcher) {
             _uiState.update { it.copy(isSaving = true, form = it.form.copy(generalError = null)) }
             val result = runCatching {
                 if (form.editingId == null) {
-                    transactionRepository.addTransaction(transaction)
+                    transactionRepository.addTransaction(transaction.copy(createdAt = clock.millis()))
                 } else {
                     val existing = transactionRepository.getTransactionById(form.editingId)
                     val createdAt = existing?.createdAt ?: clock.millis()
@@ -297,16 +305,12 @@ class TransactionViewModel @Inject constructor(
 
     private fun currentDate(): String = java.time.LocalDate.now(clock).format(ISO_DATE_FORMATTER)
 
-    private fun existingCreatedAt(id: Long): Long? {
-        // best-effort fallback; save() re-reads actual record before update.
-        return null
-    }
-
     private fun Transaction.toListItem(categoryName: String?): TransactionListItemUi =
         TransactionListItemUi(
             id = id,
             title = title,
             categoryName = categoryName ?: "Unknown category",
+            categoryId = categoryId,
             date = transactionDate,
             type = type,
             amountMinor = amountMinor,

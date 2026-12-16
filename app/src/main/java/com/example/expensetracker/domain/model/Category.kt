@@ -1,4 +1,4 @@
-﻿package com.example.expensetracker.domain.model
+package com.example.expensetracker.domain.model
 
 data class Category(
     val id: Long = 0,
