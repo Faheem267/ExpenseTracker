@@ -2,7 +2,6 @@ package com.example.expensetracker.feature.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.expensetracker.core.money.SupportedCurrencies
 import com.example.expensetracker.data.datastore.CurrencyPreferenceRepository
 import com.example.expensetracker.domain.repository.CategoryRepository
 import com.example.expensetracker.domain.repository.TransactionRepository

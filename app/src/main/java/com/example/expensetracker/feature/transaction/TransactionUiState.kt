@@ -6,15 +6,12 @@ import com.example.expensetracker.core.money.SupportedCurrencies
 import com.example.expensetracker.domain.model.Category
 import com.example.expensetracker.domain.model.Transaction
 import com.example.expensetracker.domain.model.TransactionType
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-internal const val MAX_AMOUNT_MINOR = 999_999_999_999L
 internal val ISO_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
 
 data class TransactionFormState(

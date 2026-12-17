@@ -6,6 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -60,11 +66,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class AppTab(val label: String) {
-    DASHBOARD("Dashboard"),
-    HISTORY("History"),
-    REPORTS("Reports"),
-    SETTINGS("Settings"),
+private enum class AppTab(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+) {
+    DASHBOARD(label = "Dashboard", icon = Icons.Filled.Home),
+    HISTORY(label = "History", icon = Icons.AutoMirrored.Filled.List),
+    REPORTS(label = "Reports", icon = Icons.Filled.Info),
+    SETTINGS(label = "Settings", icon = Icons.Filled.Settings),
 }
 
 @Composable
@@ -93,7 +102,7 @@ private fun AppRoot(
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
-                        icon = { Text(tab.label.take(1)) },
+                        icon = { Icon(imageVector = tab.icon, contentDescription = tab.label) },
                         label = { Text(tab.label) },
                     )
                 }

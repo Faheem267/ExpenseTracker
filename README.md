@@ -1,10 +1,20 @@
-# Expense Tracker
+﻿# Expense Tracker
 
-A simple Android app for keeping track of daily income and expenses.
+A simple Android application for tracking daily income and expenses.
 
-I'm building this project to practice modern Android development and improve my skills in Kotlin, Jetpack Compose, and application architecture.
+This project was built as a 5-day Android practice sprint using Kotlin, Jetpack Compose, and a small clean-architecture setup. It is offline-first: transactions are stored locally with Room, and the selected currency is stored with Preferences DataStore.
 
-The goal is to build an offline-first expense tracker where users can manage their transactions and get a clear picture of their monthly spending.
+## Features
+
+- Add, edit, and delete income and expense transactions.
+- Monthly dashboard with income, expenses, balance, and recent transactions.
+- Transaction history with title/note search, type/category filters, and date-range filtering.
+- Monthly reports with category-wise expense totals and percentages.
+- Currency settings with USD as the default currency.
+- Currency selection is persisted and applies across the app.
+- Changing the display currency does not convert existing transaction amounts.
+- Offline local storage using Room.
+- Light and dark theme support.
 
 ## Tech Stack
 
@@ -14,64 +24,58 @@ The goal is to build an offline-first expense tracker where users can manage the
 - MVVM
 - Clean Architecture
 - Hilt
-- Coroutines & Flow
-- Room (planned)
-- DataStore (planned)
-
-## Planned Features
-
-- Add income and expense transactions
-- Edit and delete transactions
-- Organize transactions by category
-- View monthly income, expenses, and balance
-- Search and filter transaction history
-- View spending reports
-- Switch between light and dark themes
-- Store data locally so the app works offline
+- Room
+- Preferences DataStore
+- Coroutines and Flow
+- JUnit
 
 ## Project Structure
 
-The project uses a single app module. Packages are organized by responsibility to keep the code easy to understand and maintain.
+The app uses a single Gradle module (`:app`). The main package is `com.example.expensetracker`.
 
 ```text
-com.yourname.expensetracker/
-├── core/
-├── data/
-├── domain/
-├── feature/
-│   ├── dashboard/
-│   ├── transaction/
-│   ├── history/
-│   ├── reports/
-│   └── settings/
-├── di/
+com.example.expensetracker/
+├── core/        Shared UI theme and money/currency utilities
+├── data/        Room entities/DAOs/database, DataStore, mappers, repository implementations
+├── domain/      Domain models and repository interfaces
+├── feature/     Feature screens and ViewModels (dashboard, transaction, history, reports, settings)
+├── di/          Hilt modules
 ├── ExpenseTrackerApp.kt
 └── MainActivity.kt
 ```
 
-## Development Progress
-
-I'm building this app over five working days, with each day focused on a specific part of the application.
-
-- [x] Day 1 – Initial project setup, Hilt configuration, and package structure
-- [ ] Day 2 – Database and data layer
-- [ ] Day 3 – Transaction management
-- [ ] Day 4 – Dashboard, history, and reports
-- [ ] Day 5 – Testing, bug fixes, and final improvements
-
-## Getting Started
+## Setup
 
 1. Clone the repository.
 2. Open the project in Android Studio.
-3. Wait for Gradle sync to finish.
-4. Run the app on an emulator or Android device.
+3. Let Gradle sync complete.
+4. Run the `app` configuration on an emulator or Android device.
 
 Minimum SDK: Android 8.0 (API 26)
 
+## Build and Tests
+
+```powershell
+.\gradlew.bat assembleDebug --console=plain
+.\gradlew.bat testDebugUnitTest --console=plain
+.\gradlew.bat connectedDebugAndroidTest --console=plain
+```
+
 ## Screenshots
 
-I'll add screenshots here as the app UI is completed.
+Screenshots captured from a running debug build are in [`docs/screenshots/`](docs/screenshots/).
 
----
+| Dashboard | History | Reports |
+| --- | --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![History](docs/screenshots/history.png) | ![Reports](docs/screenshots/reports.png) |
 
-This project is a work in progress.
+| Add transaction | Settings |
+| --- | --- |
+| ![Add transaction](docs/screenshots/add-transaction.png) | ![Settings](docs/screenshots/settings.png) |
+
+## Notes
+
+- Money is stored as `Long` minor units (no floating-point money storage).
+- Transaction dates are stored as ISO-8601 `yyyy-MM-dd` strings.
+- The Room schema is version 1 and no destructive migration is used.
+- No backend, authentication, sync, or exchange-rate conversion is included.
